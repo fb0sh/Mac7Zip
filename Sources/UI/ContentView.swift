@@ -129,6 +129,11 @@ struct ContentView: View {
                 let files = components?.queryItems?
                     .filter { $0.name == "file" }.compactMap { $0.value.map { URL(fileURLWithPath: $0) } } ?? []
                 if let action { _ = ServiceHandlers.handle(action, urls: files) }
+            } else if ArchiveDocumentTypes.handles(pathExtension: url.pathExtension) {
+                // Opening a document makes SwiftUI create this window for it, so the
+                // archive must open *here*. Routing through the shared inbox let an
+                // older window claim it, leaving this one blank on the Downloads folder.
+                model.openArchive(url)
             } else {
                 FileOpenInbox.shared.enqueue(url)
             }
