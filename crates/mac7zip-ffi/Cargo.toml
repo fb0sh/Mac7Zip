@@ -8,8 +8,19 @@ publish.workspace = true
 [lib]
 crate-type = ["staticlib", "rlib"]
 
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+default = []
+bindgen = ["uniffi/cli"]
+
 [dependencies]
 mac7zip-core = { path = "../mac7zip-core" }
+thiserror.workspace = true
+uniffi.workspace = true
 
 [lints]
 workspace = true

@@ -20,6 +20,7 @@ ruzstd = "0.9.1"
 sevenz-rust2 = { version = "0.27.0", default-features = false, features = ["aes256", "bzip2", "compress", "deflate", "ppmd", "util"] }
 tar = { version = "0.4.46", default-features = false }
 thiserror = "2.0.21"
+uniffi = "0.33.0"
 zip = { version = "9.9.0", default-features = false, features = ["aes-crypto", "bzip2", "deflate-flate2", "deflate64", "lzma", "ppmd", "xz"] }
 
 [workspace.lints.clippy]

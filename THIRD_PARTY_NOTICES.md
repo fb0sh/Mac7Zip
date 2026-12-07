@@ -14,6 +14,7 @@ Mac7Zip bundles the **7-Zip** command-line engine (`7zz`) as a fallback for RAR 
 | `ruzstd` | 0.9.x | MIT | Pure-Rust ZSTD decoder |
 | `encoding_rs` | 0.8.x | (Apache-2.0 OR MIT) AND BSD-3-Clause | Legacy CJK filename decoding |
 | `thiserror` | 2.0.x | MIT OR Apache-2.0 | Error derive macros |
+| `uniffi` | 0.33.x | MPL-2.0 | Rust ↔ Swift FFI bindings generator |
 
 - Full 7-Zip license texts are bundled in the app (`7zz-LICENSE.txt`, `7zz-README.txt`)
   and reproduced in `Support/NOTICE.md`.

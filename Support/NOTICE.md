@@ -16,7 +16,7 @@ archiver. Mac7Zip therefore **cannot create RAR archives**; it only extracts the
 Mac7Zip statically links permissive open-source Rust crates including `zip` (MIT),
 `sevenz-rust2` (Apache-2.0), `lzma-rust2` (Apache-2.0), `tar` (MIT/Apache-2.0),
 `flate2` (MIT/Apache-2.0), `bzip2` (MIT/Apache-2.0), `ruzstd` (MIT),
-`encoding_rs` (Apache-2.0/MIT/BSD-3-Clause), and `thiserror` (MIT/Apache-2.0).
+`encoding_rs` (Apache-2.0/MIT/BSD-3-Clause), `thiserror` (MIT/Apache-2.0), and `uniffi` (MPL-2.0).
 
 ## Trademarks
 7-Zip is a trademark of Igor Pavlov. Mac7Zip is not affiliated with or endorsed
