@@ -13,6 +13,8 @@ pub mod archive;
 pub mod encoding;
 pub mod error;
 pub mod format;
+pub mod operations;
+pub mod progress;
 pub mod security;
 
 pub use archive::{
@@ -21,6 +23,10 @@ pub use archive::{
 pub use encoding::decode_filename;
 pub use error::{CoreError, Result};
 pub use format::ArchiveFormat;
+pub use operations::{
+    CreateOptions, ExtractOptions, TestReport, create_archive, extract_archive, test_archive,
+};
+pub use progress::{CancelToken, NoopProgress, ProgressReporter};
 pub use security::{
     CommitOverwriteMode, ExtractionLimits, SecurityValidator, SecurityViolation, StagingArea,
     ViolationReason,
