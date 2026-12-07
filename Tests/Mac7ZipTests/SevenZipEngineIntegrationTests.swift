@@ -144,7 +144,7 @@ final class SevenZipEngineIntegrationTests: XCTestCase {
     /// Regression: a legacy ZIP whose names are GBK bytes still shows the right
     /// names. 7-Zip decodes those bytes with the wrong single-byte code page and
     /// emits look-alike CJK with no '?' at all, so `looksGarbled` misses it; the
-    /// libarchive cross-check has to catch it.
+    /// Rust core cross-check has to catch it.
     func testLegacyGBKZipNamesAreRepaired() async throws {
         let archive = workDir.appendingPathComponent("legacy-gbk.zip")
         let name = "项目申报/袁翔_项目申报.pdf"
@@ -218,7 +218,7 @@ final class SevenZipEngineIntegrationTests: XCTestCase {
         try body.write(to: url)
     }
 
-    /// GB18030, matching the decoder used by `LibArchiveReader`.
+    /// GB18030, matching the decoder used by `RustArchiveReader`.
     private static var gb18030: String.Encoding? {
         let raw = CFStringConvertEncodingToNSStringEncoding(
             CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)

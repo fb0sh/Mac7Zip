@@ -38,29 +38,29 @@ final class ZipCentralDirectoryReaderTests: XCTestCase {
     func testParsesGBKName() throws {
         let gbk = [UInt8]([0xD6, 0xD0, 0xCE, 0xC4]) + Array(".txt".utf8) // 中文.txt in GBK
         let data = makeZip(entries: [(gbk, 0, 123)])
-        let entries = try XCTUnwrap(ZipCentralDirectoryReader.entries(in: data))
+        let entries = try XCTUnwrap(RustArchiveReader.listZipCentralDirectory(in: data))
         XCTAssertEqual(entries.count, 1)
         XCTAssertEqual(entries[0].path, "中文.txt")
-        XCTAssertEqual(entries[0].uncompressedSize, 123)
+        XCTAssertEqual(entries[0].size, 123)
         XCTAssertFalse(entries[0].isDirectory)
     }
 
     func testParsesUTF8FlaggedName() throws {
         let bytes = Array("报告.pdf".utf8)
         let data = makeZip(entries: [(bytes, 0x0800, 10)])
-        let entries = try XCTUnwrap(ZipCentralDirectoryReader.entries(in: data))
+        let entries = try XCTUnwrap(RustArchiveReader.listZipCentralDirectory(in: data))
         XCTAssertEqual(entries[0].path, "报告.pdf")
     }
 
     func testDirectoryEntry() throws {
         let gbk = [UInt8]([0xCE, 0xC4, 0xBC, 0xFE, 0xBC, 0xD0]) + [0x2F] // 文件夹/
         let data = makeZip(entries: [(gbk, 0, 0)])
-        let entries = try XCTUnwrap(ZipCentralDirectoryReader.entries(in: data))
+        let entries = try XCTUnwrap(RustArchiveReader.listZipCentralDirectory(in: data))
         XCTAssertEqual(entries[0].path, "文件夹/")
         XCTAssertTrue(entries[0].isDirectory)
     }
 
     func testNotAZipReturnsNil() {
-        XCTAssertNil(ZipCentralDirectoryReader.entries(in: Data([0, 1, 2, 3, 4])))
+        XCTAssertNil(RustArchiveReader.listZipCentralDirectory(in: Data([0, 1, 2, 3, 4])))
     }
 }

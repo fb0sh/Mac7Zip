@@ -13,10 +13,10 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     MACOSX_DEPLOYMENT_TARGET: "26.0"
-    HEADER_SEARCH_PATHS: "$(SRCROOT)/Vendor/libarchive-prefix/include"
-    LIBRARY_SEARCH_PATHS: "$(SRCROOT)/Vendor/libarchive-prefix/lib"
-    OTHER_LDFLAGS: "-larchive -lz -lbz2 -llzma -liconv -lxml2"
-    SWIFT_OBJC_BRIDGING_HEADER: "$(SRCROOT)/Sources/ArchiveBridge/Mac7ZipArchiveBridge.h"
+    SWIFT_INCLUDE_PATHS: "$(SRCROOT)/Vendor/rust-core/include"
+    HEADER_SEARCH_PATHS: "$(SRCROOT)/Vendor/rust-core/include"
+    LIBRARY_SEARCH_PATHS: "$(SRCROOT)/Vendor/rust-core/lib"
+    OTHER_LDFLAGS: "-lmac7zip_ffi"
 
 targets:
   Mac7Zip:
@@ -264,7 +264,8 @@ targets:
     sources:
       - path: Sources/Mac7ZipPreview
       - path: Sources/Archive/PreviewHTMLBuilder.swift
-      - path: Sources/ArchiveBridge/LibArchiveReader.swift
+      - path: Sources/ArchiveBridge/Generated/mac7zip_ffi.swift
+      - path: Sources/ArchiveBridge/RustArchiveReader.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fb0sh.Mac7Zip.Preview
@@ -303,7 +304,8 @@ targets:
       - path: Sources/Models
       - path: Sources/FileSystem
       - path: Sources/Archive
-      - path: Sources/ArchiveBridge/LibArchiveReader.swift
+      - path: Sources/ArchiveBridge/Generated/mac7zip_ffi.swift
+      - path: Sources/ArchiveBridge/RustArchiveReader.swift
       - path: Sources/State
     settings:
       base:

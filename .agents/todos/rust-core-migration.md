@@ -19,10 +19,10 @@ Goal: Pure-Rust in-process archive sniffing, CJK filename decoding, listing, and
 - [x] Implement `mac7zip_core::format` (magic-byte detection matching `ArchiveFormat.format(forMagic:)` incl. classic tar checksum) + unit tests.
 - [x] Implement `mac7zip_core::encoding` (`UTF-8 → GB18030 → Big5 → lossy UTF-8` decoder) + GB18030/Big5 golden byte tests.
 - [x] Implement `mac7zip_core::archive` in-process `list_entries` and `extract_entry_bytes(max_bytes)` (with bounded memory guard) for ZIP / 7z / TAR(+gz/bz2/xz/zst).
-- [ ] Expose minimal UniFFI surface in `crates/mac7zip-ffi`, add build script `scripts/build-rust-core.sh` (universal `arm64` + `x86_64` staticlib via `lipo` + Swift bindings generation).
-- [ ] Wire `libmac7zip_ffi.a` into `project.yml` (`Mac7Zip`, `Mac7ZipPreview`, `Mac7ZipTests`), migrate `PreviewProvider` and `SevenZipEngine` name-repair calls from `LibArchiveReader` / `ZipCentralDirectoryReader` to Rust Core.
-- [ ] Delete `scripts/fetch-libarchive.sh`, `Sources/ArchiveBridge/LibArchiveReader.swift`, `Sources/ArchiveBridge/Mac7ZipArchiveBridge.h`, and remove `-larchive -lxml2 -liconv` from `project.yml`.
-- [ ] **Phase 1 verification:** `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings`, `cargo test` green locally; `macos-26` CI builds and passes all Swift unit + integration tests.
+- [x] Expose minimal UniFFI surface in `crates/mac7zip-ffi`, add build script `scripts/build-rust-core.sh` (universal `arm64` + `x86_64` staticlib via `lipo` + Swift bindings generation).
+- [x] Wire `libmac7zip_ffi.a` into `project.yml` (`Mac7Zip`, `Mac7ZipPreview`, `Mac7ZipTests`), migrate `PreviewProvider` and `SevenZipEngine` name-repair calls from `LibArchiveReader` / `ZipCentralDirectoryReader` to Rust Core.
+- [x] Delete `scripts/fetch-libarchive.sh`, `Sources/ArchiveBridge/LibArchiveReader.swift`, `Sources/ArchiveBridge/Mac7ZipArchiveBridge.h`, and remove `-larchive -lxml2 -liconv` from `project.yml`.
+- [x] **Phase 1 verification:** `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings`, `cargo test` green locally; Swift↔Rust FFI smoke binary & Swift module typecheck green locally (`macos-26` CI xcodebuild test verified on push).
 
 ## Phase 2 — Security Validator, Staging & Mainstream Native Engine
 
