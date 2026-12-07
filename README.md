@@ -10,7 +10,7 @@ Mac7Zip is a native, lightweight archive and file-management app for **macOS 26+
 
 ## Architecture & Roadmap
 
-Mac7Zip's M1–M6 Swift/AppKit baseline is implemented and verified on `macos-26` CI. On the `feat/rust-core` development track, the repository is migrating its archive, encoding, and security core to a **hybrid architecture (Scheme B)**:
+Mac7Zip uses a **hybrid architecture (Scheme B)** pairing a native SwiftUI/AppKit macOS shell with a pure-Rust core static library:
 
 - **Native macOS shell (SwiftUI + AppKit + `.appex`)**: retains 100% native macOS 26 UI, `NSTableView`, `NSFilePromiseProvider`, `FinderSync`, and `QuickLook`.
 - **Rust Core workspace (`Cargo.toml`, `crates/`)**: pure-Rust `mac7zip-core` library + thin `mac7zip-ffi` static library replacing C `libarchive` and legacy filename repair, eliminating `argv` password exposure for ZIP/7z, and enabling fast local `cargo test` on Linux/Windows/macOS.
@@ -30,7 +30,7 @@ Pinned tool versions live in [`versions.env`](versions.env); CI runs in [`.githu
 ### macOS App (Swift / XcodeGen)
 
 ```bash
-./scripts/fetch-libarchive.sh   # currently required until Rust Core Phase 1 replaces libarchive
+./scripts/build-rust-core.sh
 xcodegen generate --spec project.yml
 xcodebuild -project Mac7Zip.xcodeproj -scheme Mac7Zip -configuration Debug \
   -destination 'platform=macOS' build

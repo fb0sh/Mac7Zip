@@ -73,9 +73,9 @@ Sized strictly to real entry points and reuse boundaries—no speculative micro-
 - Link `libmac7zip_ffi.a` statically into `Mac7Zip`, `Mac7ZipPreview`, and `Mac7ZipTests` in `project.yml`. Because it is statically linked, it adds **zero** extra nested dynamic libraries for Hardened Runtime / Developer ID notarization.
 - Once Phase 1 is verified green, remove `scripts/fetch-libarchive.sh`, `Sources/ArchiveBridge/LibArchiveReader.swift`, `Sources/ArchiveBridge/Mac7ZipArchiveBridge.h`, and `-larchive -lxml2 -liconv` link flags.
 
-## 6. Phased Migration Plan
+## 6. Phased Migration Plan (Completed on `feat/rust-core`)
 
-Execution checklist lives in [`.agents/todos/rust-core-migration.md`](../todos/rust-core-migration.md). High-level phases:
+All three migration phases are implemented on `feat/rust-core`:
 
 1. **Phase 1 — Replace C `libarchive` & `ZipCentralDirectoryReader` (Spike → Cutover)**:
    - Implement `format`, `encoding`, and in-process listing + single-entry memory extraction in `mac7zip-core`; wire `mac7zip-ffi` via UniFFI.
@@ -92,7 +92,6 @@ Execution checklist lives in [`.agents/todos/rust-core-migration.md`](../todos/r
 ## Related
 
 - [Architecture & module boundaries](../ARCHITECTURE.md)
-- [Rust Core migration TODO](../todos/rust-core-migration.md)
 - [Archive engine specification](../specs/archive-engine.md)
 - [Security model](../specs/security.md)
 - [7-Zip macOS empirical evidence](../evidence/7zz-macos-behavior.md)

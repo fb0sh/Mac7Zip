@@ -36,7 +36,7 @@ Mac7Zip is a single macOS 26+ `.app` bundle with two embedded sandboxed app exte
 
 - **No SwiftUI or AppKit in Domain/State/Rust**: `Sources/Archive`, `Sources/FileSystem`, `Sources/Models`, `Sources/State`, and `crates/` must stay UI-framework-free so unit tests run host-free (and Rust tests run natively on Linux/Windows/macOS).
 - **No direct `FileManager` in UI or State**: Real filesystem access goes through `FileAccess` (`Sources/FileSystem/FileAccess.swift`). Archive-internal paths live in `BrowserLocation.archive(archiveURL:internalPath:)` and must never be passed to `FileManager` as real URLs.
-- **No subprocesses in sandboxed extensions**: `Mac7ZipPreview` and `Mac7ZipFinderSync` run sandboxed (`Support/*.entitlements`). Archive inspection in `Mac7ZipPreview` must execute purely in-process (currently `LibArchiveReader`; migrating to `libmac7zip_ffi.a` in Phase 1).
+- **No subprocesses in sandboxed extensions**: `Mac7ZipPreview` and `Mac7ZipFinderSync` run sandboxed (`Support/*.entitlements`). Archive inspection in `Mac7ZipPreview` executes purely in-process via `RustArchiveReader` (`libmac7zip_ffi.a`).
 - **No `unsafe` in Rust domain logic**: `crates/mac7zip-core` enforces `#![forbid(unsafe_code)]`; FFI glue is isolated strictly inside `crates/mac7zip-ffi`.
 
 ## 3. Rust Workspace Layout (Scheme B)
@@ -59,4 +59,3 @@ Organized per `engineering-defaults` around actual entry points and reuse bounda
 - [Proposal 0001 — Hybrid Rust Core Architecture](proposals/0001-rust-core-hybrid-architecture.md)
 - [Archive engine specification](specs/archive-engine.md)
 - [Security model](specs/security.md)
-- [Rust Core migration TODO](todos/rust-core-migration.md)

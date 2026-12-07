@@ -19,6 +19,37 @@ env:
   APP_NAME: Mac7Zip
 
 jobs:
+  rust-core:
+    name: Rust Core (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read pinned Rust version
+        id: rust-pin
+        run: |
+          set -euo pipefail
+          . ./versions.env
+          echo "version=$RUST_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust-pin.outputs.version }}
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Rust fmt, check, clippy, and tests
+        run: |
+          set -euo pipefail
+          cargo fmt --check
+          cargo check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
   build:
     name: Build & Test (macOS 26, arm64)
     runs-on: macos-26
@@ -66,14 +97,32 @@ jobs:
           echo "Pinned Xcode:     $XCODE_VERSION"
           echo "Pinned XcodeGen:  $XCODEGEN_VERSION"
           echo "Pinned 7zz:       $SEVENZIP_VERSION"
+          echo "Pinned Rust:      $RUST_VERSION"
           ACTUAL_XCODEGEN="$(xcodegen --version 2>/dev/null | grep -oE '[0-9]+\.[0-9.]+' | head -1 || echo unknown)"
           echo "Installed XcodeGen: $ACTUAL_XCODEGEN"
           test -n "$XCODEGEN_VERSION"
+          test -n "$RUST_VERSION"
           # 7zz pinned version must match the vendored directory
           test -d "Vendor/7zz/$SEVENZIP_VERSION" || { echo "::error::vendored 7zz $SEVENZIP_VERSION missing"; exit 1; }
 
-      - name: Build Rust core static library
-        run: ./scripts/build-rust-core.sh
+      - name: Read pinned Rust version
+        id: rust-pin
+        run: |
+          set -euo pipefail
+          . ./versions.env
+          echo "version=$RUST_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust toolchain (macOS universal targets)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust-pin.outputs.version }}
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build Rust core static library (universal)
+        run: RUST_ARCHS=universal ./scripts/build-rust-core.sh
 
       - name: Generate Xcode project
         run: |
