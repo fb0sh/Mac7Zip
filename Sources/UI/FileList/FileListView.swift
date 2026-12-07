@@ -145,13 +145,12 @@ extension FileListView {
             case .fileURL(let url):
                 return url as NSURL
             case .promise(let entryPath, let fileName, let isDirectory):
-                guard let archiveURL = model.archiveURL,
-                      let helper = SevenZipLocator.helperURL() else { return nil }
+                guard let archiveURL = model.archiveURL else { return nil }
                 let exporter = ArchiveEntryExporter(
                     archiveURL: archiveURL,
                     entryPath: entryPath,
                     isDirectory: isDirectory,
-                    engineFactory: { SevenZipEngine(executableURL: helper) }
+                    engineFactory: { HybridArchiveEngine.makeDefault() }
                 )
                 let delegate = ArchivePromiseDelegate(exporter: exporter)
                 let provider = NSFilePromiseProvider(fileType: DragExportPlanner.fileType(for: fileName, isDirectory: isDirectory), delegate: delegate)

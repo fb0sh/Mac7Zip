@@ -54,16 +54,12 @@ struct PreviewPane: View {
             if resolvedURL == nil { message = "The file no longer exists." }
         case .archiveEntry(let archive, let entryPath, let fileName):
             resolvedURL = nil
-            guard let helper = SevenZipLocator.helperURL() else {
-                message = "The 7-Zip engine isn’t available."
-                return
-            }
             let dir = FileManager.default.temporaryDirectory
                 .appendingPathComponent("Mac7Zip-preview-\(UUID().uuidString)", isDirectory: true)
             do {
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
                 tempDirectory = dir
-                let engine = SevenZipEngine(executableURL: helper)
+                let engine = HybridArchiveEngine.makeDefault()
                 var options = ExtractOptions(destination: dir)
                 options.entries = [entryPath]
                 options.password = nil
