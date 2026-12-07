@@ -94,11 +94,10 @@ final class BrowserStore: ObservableObject {
         self.historyIndex = 0
     }
 
-    /// Default archive provider: needs the bundled 7zz helper to exist.
+    /// Default archive provider backed by `HybridArchiveEngine` (Rust core + 7zz fallback).
     nonisolated static func makeArchiveProvider(_ archiveURL: URL) -> FileSystemProvider? {
-        guard let helper = SevenZipLocator.helperURL() else { return nil }
-        return ArchiveFileSystemProvider(
-            engine: SevenZipEngine(executableURL: helper),
+        ArchiveFileSystemProvider(
+            engine: HybridArchiveEngine.makeDefault(),
             archiveURL: archiveURL
         )
     }
@@ -329,8 +328,7 @@ final class BrowserStore: ObservableObject {
     /// If 7-Zip reports a missing/wrong password, `passwordRequest` is published
     /// so the UI can ask for one and retry the identical extraction.
     func performExtract(options: ExtractOptions, tasks: TaskCenterAdapter) {
-        guard let archiveURL, let helper = SevenZipLocator.helperURL() else {
-            operationError = "The 7-Zip engine isn’t available."
+        guard let archiveURL else {
             extractRequested = false
             return
         }
@@ -344,17 +342,16 @@ final class BrowserStore: ObservableObject {
             effective.destination = options.destination.appendingPathComponent(subfolder, isDirectory: true)
         }
         extractRequested = false
-        runExtract(effective, archiveURL: archiveURL, helper: helper, tasks: tasks, isRetry: options.password != nil)
+        runExtract(effective, archiveURL: archiveURL, tasks: tasks, isRetry: options.password != nil)
     }
 
     private func runExtract(
         _ options: ExtractOptions,
         archiveURL: URL,
-        helper: URL,
         tasks: TaskCenterAdapter,
         isRetry: Bool
     ) {
-        let engine = SevenZipEngine(executableURL: helper)
+        let engine = HybridArchiveEngine.makeDefault()
         let inner = ExtractOperation(
             engine: engine,
             archive: archiveURL,
@@ -372,7 +369,7 @@ final class BrowserStore: ObservableObject {
                     var retried = options
                     retried.password = password
                     self.passwordRequest = nil
-                    self.runExtract(retried, archiveURL: archiveURL, helper: helper, tasks: tasks, isRetry: true)
+                    self.runExtract(retried, archiveURL: archiveURL, tasks: tasks, isRetry: true)
                 }, isRetry: isRetry)
             }
         }
@@ -385,17 +382,13 @@ final class BrowserStore: ObservableObject {
 
     /// Extracts an archive into a sibling `<name>/` folder through `TaskCenter`.
     func extractArchiveInline(_ archiveURL: URL, tasks: TaskCenterAdapter, settings: AppSettings) {
-        guard let helper = SevenZipLocator.helperURL() else {
-            operationError = "The 7-Zip engine isn’t available."
-            return
-        }
         let parent = archiveURL.deletingLastPathComponent()
         var options = ExtractOptions(destination: parent)
         options.password = nil
         if settings.extractSubfolderByDefault {
             options.createSubfolder = archiveURL.deletingPathExtension().lastPathComponent
         }
-        let engine = SevenZipEngine(executableURL: helper, limits: settings.extractionLimits)
+        let engine = HybridArchiveEngine.makeDefault(limits: settings.extractionLimits)
         let operation = ExtractOperation(
             engine: engine,
             archive: archiveURL,
@@ -495,10 +488,7 @@ final class BrowserStore: ObservableObject {
     /// Opens an archive that lives **inside** the current archive by extracting it
     /// to a private temp file, then browsing that file. `goUp` returns to the parent.
     private func openNestedArchive(entryName: String) {
-        guard let currentArchive = archiveURL, let helper = SevenZipLocator.helperURL() else {
-            operationError = "The 7-Zip engine isn’t available."
-            return
-        }
+        guard let currentArchive = archiveURL else { return }
         let entryPath = ArchiveFileSystemProvider.normalize((archiveInternalPath ?? "") + "/" + entryName)
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("Mac7Zip-nested-\(UUID().uuidString)", isDirectory: true)
@@ -507,7 +497,7 @@ final class BrowserStore: ObservableObject {
         Task {
             do {
                 try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-                let engine = SevenZipEngine(executableURL: helper)
+                let engine = HybridArchiveEngine.makeDefault()
                 var options = ExtractOptions(destination: tempDir)
                 options.entries = [entryPath]
                 options.password = nil
@@ -535,10 +525,7 @@ final class BrowserStore: ObservableObject {
     /// The temp copy is deliberately left in place: the receiving app may still be
     /// reading it, and macOS reclaims the temp directory.
     private func openEntryWithSystemDefault(_ item: FileItem) {
-        guard let currentArchive = archiveURL, let helper = SevenZipLocator.helperURL() else {
-            operationError = "The 7-Zip engine isn’t available."
-            return
-        }
+        guard let currentArchive = archiveURL else { return }
         let entryPath = ArchiveFileSystemProvider.normalize((archiveInternalPath ?? "") + "/" + item.name)
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("Mac7Zip-open-\(UUID().uuidString)", isDirectory: true)
@@ -546,7 +533,7 @@ final class BrowserStore: ObservableObject {
         Task {
             do {
                 try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-                let engine = SevenZipEngine(executableURL: helper)
+                let engine = HybridArchiveEngine.makeDefault()
                 var options = ExtractOptions(destination: tempDir)
                 options.entries = [entryPath]
                 options.password = nil
@@ -592,18 +579,13 @@ final class BrowserStore: ObservableObject {
     /// Runs creation through `TaskCenter` so it appears in the Tasks popover and
     /// is cancellable, with completion feedback.
     func performCompression(request: CompressionRequest, tasks: TaskCenterAdapter) {
-        guard let helper = SevenZipLocator.helperURL() else {
-            operationError = "The 7-Zip engine isn’t available."
-            compressionRequested = false
-            return
-        }
         let errors = CompressionPlanner.validate(request)
         guard errors.isEmpty else {
             operationError = errors.map(CompressionPlanner.describe).joined(separator: "\n")
             compressionRequested = false
             return
         }
-        let engine = SevenZipEngine(executableURL: helper)
+        let engine = HybridArchiveEngine.makeDefault()
         let operation = CreateArchiveOperation(
             engine: engine,
             destination: request.destination,
@@ -629,12 +611,8 @@ final class BrowserStore: ObservableObject {
     /// refused with an explanation rather than silently using an insecure transport.
     func testCurrentArchive() async {
         guard let archiveURL else { return }
-        guard let helper = SevenZipLocator.helperURL() else {
-            operationError = "The 7-Zip engine isn’t available."
-            return
-        }
         do {
-            let engine = SevenZipEngine(executableURL: helper)
+            let engine = HybridArchiveEngine.makeDefault()
             let result = try await engine.test(archive: archiveURL)
             testResultMessage = result.passed ? "Archive is OK." : result.message
         } catch ArchiveError.passwordTransportUnavailable {

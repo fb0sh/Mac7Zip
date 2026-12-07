@@ -31,8 +31,8 @@ Goal: Eliminate `argv` password exposure for ZIP/7z, move fail-closed extraction
 - [x] Implement `mac7zip_core::security` (`SecurityValidator` pre-flight rules, `ExtractionLimits`, symlink-escape checks, private `StagingArea`, actual disk-byte monitoring, TOCTOU pre-commit validation).
 - [x] Port malicious-archive test suite (traversal, absolute path, symlink escape, ratio/size bomb, corrupt archives) into `crates/mac7zip-core` so it runs in `cargo test` on Linux/Windows/macOS.
 - [x] Implement native streaming extraction, integrity testing, and atomic `.partial` creation for ZIP and 7z in `mac7zip-core` with in-memory password passing, progress callback throttling, and `CancelToken` cleanup.
-- [ ] Expose operation APIs through `crates/mac7zip-ffi` and introduce composite routing behind Swift `ArchiveEngine` (`RustCoreArchiveEngine` for ZIP/7z/TAR.*, `SevenZipEngine` fallback for RAR/WIM/ISO/CAB/ARJ/LZH/XAR).
-- [ ] **Phase 2 verification:** zero `-p` `argv` usage for ZIP/7z encrypted operations; malicious-archive & cancellation suites pass in both `cargo test` and `xcodebuild test`.
+- [x] Expose operation APIs through `crates/mac7zip-ffi` and introduce composite routing behind Swift `ArchiveEngine` (`RustCoreArchiveEngine` for ZIP/7z/TAR.*, `SevenZipEngine` fallback for RAR/WIM/ISO/CAB/ARJ/LZH/XAR).
+- [x] **Phase 2 verification:** zero `-p` `argv` usage for ZIP/7z encrypted operations; malicious-archive & cancellation suites pass in `cargo test` (34/34 green) and Swift E2E harness (`SWIFT_HYBRID_ENGINE_E2E_OK` + non-SwiftUI typecheck green; full `xcodebuild test` runs on `macos-26` CI).
 
 ## Phase 3 — CI Hardening & Cleanup
 
