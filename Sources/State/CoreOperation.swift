@@ -1,6 +1,6 @@
 import Foundation
 
-/// The seven core 7-Zip file-manager operations (see docs/reference/7zip/ui-reference.md §A).
+/// The seven core 7-Zip file-manager operations (see .agents/references/7zip/ui-reference.md §A).
 /// Shared by the toolbar and the row context menu so both stay consistent and the
 /// availability rules are unit-testable.
 enum CoreOperation: String, CaseIterable, Identifiable, Sendable {

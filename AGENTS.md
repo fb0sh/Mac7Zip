@@ -1,77 +1,36 @@
-# Karpathy Guidelines
+# Mac7Zip — Project Context
 
-Behavioral guidelines to reduce common LLM coding mistakes, derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls.
+Mac7Zip is a native macOS 26+ archive and file manager. Its M1–M6 Swift/AppKit baseline is complete and is evolving on `feat/rust-core` to a **hybrid architecture (Scheme B)**: native SwiftUI/AppKit UI and macOS extensions (`FinderSync`, `QuickLook Preview`) backed by a pure-Rust core static library (`mac7zip-core` / `mac7zip-ffi`), with bundled `7zz` retained as fallback for RAR and long-tail archive formats.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+## Context Map
 
-## 1. Think Before Coding
+Find current conventions by topic directly from this table. Check code, `project.yml`, `Cargo.toml`, and tests for current behavior; check `.agents/specs/` for intended behavior; check `.agents/proposals/` and `.agents/evidence/` for rationale and non-testable facts.
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+| Topic | Document / Directory |
+| --- | --- |
+| Architecture & module boundaries | [.agents/ARCHITECTURE.md](.agents/ARCHITECTURE.md) |
+| Proposals / RFCs (hybrid Rust core baseline) | [.agents/proposals/0001-rust-core-hybrid-architecture.md](.agents/proposals/0001-rust-core-hybrid-architecture.md) ([.agents/proposals/](.agents/proposals/)) |
+| Active TODOs & blockers (parallel topics) | [.agents/todos/](.agents/todos/) |
+| Empirical evidence (upstream / real-Mac facts) | [.agents/evidence/](.agents/evidence/) |
+| File manager (browsing, nav, sort, selection) | [.agents/specs/file-manager.md](.agents/specs/file-manager.md) |
+| File operations (copy, move, drag-drop, dual-pane) | [.agents/specs/file-operations.md](.agents/specs/file-operations.md) |
+| Archive browsing (read-only virtual navigation) | [.agents/specs/archive-browser.md](.agents/specs/archive-browser.md) |
+| Archive engine & format matrix | [.agents/specs/archive-engine.md](.agents/specs/archive-engine.md) |
+| Compression workflow | [.agents/specs/compression.md](.agents/specs/compression.md) |
+| Background task scheduling & cancellation | [.agents/specs/task-management.md](.agents/specs/task-management.md) |
+| Security model & extraction limits | [.agents/specs/security.md](.agents/specs/security.md) |
+| macOS integration (UTTypes, Quick Look, Finder Sync, Services) | [.agents/specs/macos-integration.md](.agents/specs/macos-integration.md) |
+| Build, CI, toolchain, signing & release | [.agents/specs/release.md](.agents/specs/release.md) |
+| UI reference & screenshots (7-Zip interaction model) | [.agents/references/7zip/ui-reference.md](.agents/references/7zip/ui-reference.md) ([.agents/references/](.agents/references/)) |
+| User documentation (privacy, release notes, self-signing) | [docs/](docs/) ([PRIVACY.md](docs/PRIVACY.md), [RELEASE-NOTES-0.1.0.md](docs/RELEASE-NOTES-0.1.0.md), [SELF-SIGNING.md](docs/SELF-SIGNING.md)) |
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+## Repository Hard Rules
 
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-## Agent skills
-
-### Issue tracker
-
-Architecture & requirements are authoritative in Markdown ADRs (`docs/architecture/adr/`) and Specs (`docs/specs/`); approved implementation scope lives in Markdown tickets (`docs/tickets/`). GitHub Issues track execution, ownership, CI evidence, and completion, with a stable mapping in `docs/tickets/github-issues.md`. Batch implementation of the current ticket set is authorized. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Five canonical triage labels — needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `docs/specs/` and `docs/architecture/adr/`; a root `GLOSSARY.md` when present. See `docs/agents/domain.md`.
+- **Layering & dependency direction**: `UI / App / Extensions (Swift)` → `State (Swift)` → `Domain / Services (Swift)` → `Rust Core (mac7zip-ffi → mac7zip-core)` + bundled `7zz` fallback. Never import SwiftUI or AppKit into `Sources/Archive`, `Sources/FileSystem`, `Sources/Models`, `Sources/State` (except designated AppKit bridges), or `crates/`. Sandboxed extensions (`Mac7ZipPreview`, `Mac7ZipFinderSync`) must never spawn subprocesses.
+- **Archive security & licensing**: Extraction is **fail-closed** (reject path traversal, absolute paths, escaping symlinks, special files, and size/ratio limits; extract to private staging before per-item commit). Never implement RAR creation (unRAR license restriction). Never log plaintext passwords.
+- **Rust workspace conventions** (`Cargo.toml`, `crates/`): Keep pure domain logic in `mac7zip-core` (`#![forbid(unsafe_code)]`, synchronous streaming I/O, no Tokio) and thin FFI translation in `mac7zip-ffi`. Use `thiserror` for library errors and `anyhow` only at application entry points. Production code must not use `unwrap()` (`clippy::unwrap_used = "deny"`). Before committing Rust changes, all four checks must pass: `cargo fmt --check`, `cargo check`, `cargo clippy -- -D warnings`, `cargo test`.
+- **Xcode & test-checked paths**: Do not commit `.xcodeproj` (generated from `project.yml` via XcodeGen). Unit tests assert the presence/content of `versions.env`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `Support/NOTICE.md`, `docs/{PRIVACY,RELEASE-NOTES-0.1.0}.md`, `.agents/specs/release.md`, `.agents/evidence/performance-baselines.md`, and `.agents/todos/macos-manual-verification.md` — keep them in sync when changing paths or release metadata.
+- **Issue tracking**: Follow [rules/KEEPTRACK.md](rules/KEEPTRACK.md) for cross-session issue capture/execution boundaries.
 
 <!-- keeprules:start -->
 ## KEEPLEAN

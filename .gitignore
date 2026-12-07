@@ -33,3 +33,7 @@ tmp/
 
 Vendor/libarchive-prefix/
 Vendor/libarchive-src/
+
+# Rust
+/target/
+Vendor/rust-core/

@@ -70,10 +70,10 @@ final class AcceptanceDocsTests: XCTestCase {
     }
 
     func testAcceptanceCoversAllMiAcs() {
-        let url = repoRoot.appendingPathComponent("docs/execution/ACCEPTANCE.md")
+        let url = repoRoot.appendingPathComponent(".agents/todos/macos-manual-verification.md")
         let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
         for ac in ["AC-MI-1", "AC-MI-2", "AC-MI-3", "AC-MI-4", "AC-MI-5", "AC-MI-6"] {
-            XCTAssertTrue(text.contains(ac), "ACCEPTANCE.md must cover \(ac)")
+            XCTAssertTrue(text.contains(ac), "macos-manual-verification.md must cover \(ac)")
         }
     }
 

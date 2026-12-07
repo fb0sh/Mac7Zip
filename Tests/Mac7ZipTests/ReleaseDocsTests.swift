@@ -19,10 +19,10 @@ final class ReleaseDocsTests: XCTestCase {
         XCTAssertTrue(exists("CHANGELOG.md"))
         XCTAssertTrue(exists("THIRD_PARTY_NOTICES.md"))
         XCTAssertTrue(exists("versions.env"))
-        XCTAssertTrue(exists("docs/release/PRIVACY.md"))
-        XCTAssertTrue(exists("docs/release/RELEASE-NOTES-0.1.0.md"))
-        XCTAssertTrue(exists("docs/execution/TOOLCHAIN.md"))
-        XCTAssertTrue(exists("docs/execution/PERFORMANCE.md"))
+        XCTAssertTrue(exists("docs/PRIVACY.md"))
+        XCTAssertTrue(exists("docs/RELEASE-NOTES-0.1.0.md"))
+        XCTAssertTrue(exists(".agents/specs/release.md"))
+        XCTAssertTrue(exists(".agents/evidence/performance-baselines.md"))
     }
 
     func testNoticesMentionLicenseAndRestriction() {
