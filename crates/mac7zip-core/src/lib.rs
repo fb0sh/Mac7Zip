@@ -13,6 +13,7 @@ pub mod archive;
 pub mod encoding;
 pub mod error;
 pub mod format;
+pub mod security;
 
 pub use archive::{
     ArchiveEntry, extract_entry_bytes, list_entries, list_zip_central_directory_from_bytes,
@@ -20,3 +21,7 @@ pub use archive::{
 pub use encoding::decode_filename;
 pub use error::{CoreError, Result};
 pub use format::ArchiveFormat;
+pub use security::{
+    CommitOverwriteMode, ExtractionLimits, SecurityValidator, SecurityViolation, StagingArea,
+    ViolationReason,
+};
