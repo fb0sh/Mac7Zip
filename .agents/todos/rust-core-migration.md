@@ -9,16 +9,16 @@
 ## Pre-Implementation Gate
 
 - [x] Confirm Rust `1.100.1` toolchain installed (`rustc 1.100.1`) and pin `rust-version = "1.100.1"` in `Cargo.toml` (pin `RUST_VERSION=1.100.1` in `versions.env` / CI in Phase 1).
-- [ ] Review and approve [RFC 0001](../proposals/0001-rust-core-hybrid-architecture.md) and the Phase 1–3 scope below before starting code changes.
+- [x] Review and approve [RFC 0001](../proposals/0001-rust-core-hybrid-architecture.md) and the Phase 1–3 scope below before starting code changes.
 
 ## Phase 1 — Replace C `libarchive` & `ZipCentralDirectoryReader`
 
 Goal: Pure-Rust in-process archive sniffing, CJK filename decoding, listing, and single-entry memory extraction linked statically into `Mac7Zip`, `Mac7ZipPreview`, and `Mac7ZipTests`.
 
-- [ ] Add core crates to `crates/mac7zip-core` (`thiserror`, `encoding_rs`, `zip`, `sevenz-rust2`, `tar`, `flate2`, `bzip2`, `xz2`, `zstd`) and document licenses in `THIRD_PARTY_NOTICES.md` & `Support/NOTICE.md`.
-- [ ] Implement `mac7zip_core::format` (magic-byte detection matching `ArchiveFormat.format(forMagic:)` incl. classic tar checksum) + unit tests.
-- [ ] Implement `mac7zip_core::encoding` (`UTF-8 → GB18030 → Big5 → lossy UTF-8` decoder) + GB18030/Big5 golden byte tests.
-- [ ] Implement `mac7zip_core::archive` in-process `list_entries` and `extract_entry_bytes(max_bytes)` (with bounded memory guard) for ZIP / 7z / TAR(+gz/bz2/xz/zst).
+- [x] Add core crates to `crates/mac7zip-core` (`thiserror`, `encoding_rs`, `zip`, `sevenz-rust2`, `tar`, `flate2`, `bzip2`, `xz2`, `zstd`) and document licenses in `THIRD_PARTY_NOTICES.md` & `Support/NOTICE.md`.
+- [x] Implement `mac7zip_core::format` (magic-byte detection matching `ArchiveFormat.format(forMagic:)` incl. classic tar checksum) + unit tests.
+- [x] Implement `mac7zip_core::encoding` (`UTF-8 → GB18030 → Big5 → lossy UTF-8` decoder) + GB18030/Big5 golden byte tests.
+- [x] Implement `mac7zip_core::archive` in-process `list_entries` and `extract_entry_bytes(max_bytes)` (with bounded memory guard) for ZIP / 7z / TAR(+gz/bz2/xz/zst).
 - [ ] Expose minimal UniFFI surface in `crates/mac7zip-ffi`, add build script `scripts/build-rust-core.sh` (universal `arm64` + `x86_64` staticlib via `lipo` + Swift bindings generation).
 - [ ] Wire `libmac7zip_ffi.a` into `project.yml` (`Mac7Zip`, `Mac7ZipPreview`, `Mac7ZipTests`), migrate `PreviewProvider` and `SevenZipEngine` name-repair calls from `LibArchiveReader` / `ZipCentralDirectoryReader` to Rust Core.
 - [ ] Delete `scripts/fetch-libarchive.sh`, `Sources/ArchiveBridge/LibArchiveReader.swift`, `Sources/ArchiveBridge/Mac7ZipArchiveBridge.h`, and remove `-larchive -lxml2 -liconv` from `project.yml`.
