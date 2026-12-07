@@ -1,0 +1,15 @@
+[package]
+name = "mac7zip-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+mac7zip-core = { path = "../mac7zip-core" }
+
+[lints]
+workspace = true
