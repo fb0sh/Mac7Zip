@@ -41,16 +41,16 @@ struct SevenZipEngine: ArchiveEngine {
         entries.contains { $0.path.contains("\u{FFFD}") || $0.path.contains("?") }
     }
 
-    /// True when 7-Zip's names disagree with libarchive's decoding of the same
+    /// True when 7-Zip's names disagree with Rust core's decoding of the same
     /// archive.
     ///
     /// `looksGarbled` only catches replacement characters. A legacy ZIP whose
     /// bytes 7zz decoded with the wrong single-byte code page produces plausible
     /// look-alike CJK text (`╧ε─┐╔Ω▒¿`) with no `?` at all, so that check misses it
-    /// and the repair chain never runs. libarchive decodes the original bytes with
-    /// our UTF-8 → GB18030 → Big5 chain, so a mismatch means 7zz got it wrong.
-    static func namesDisagreeWithLibArchive(_ entries: [ArchiveEntry], archive: URL) -> Bool {
-        guard let raw = LibArchiveReader.listEntries(at: archive), raw.count == entries.count else {
+    /// and the repair chain never runs. `RustArchiveReader` decodes the original
+    /// bytes with our UTF-8 → GB18030 → Big5 chain, so a mismatch means 7zz got it wrong.
+    static func namesDisagreeWithRustCore(_ entries: [ArchiveEntry], archive: URL) -> Bool {
+        guard let raw = RustArchiveReader.listEntries(at: archive), raw.count == entries.count else {
             return false
         }
         return zip(entries, raw).contains { entry, source in
@@ -137,15 +137,15 @@ struct SevenZipEngine: ArchiveEngine {
            let repaired = Self.repairZipNames(entries, archive: archive) {
             entries = repaired
         }
-        // Any format: if names still look garbled, rebuild from libarchive.
-        if Self.looksGarbled(entries), let repaired = Self.repairNamesWithLibArchive(entries, archive: archive) {
+        // Any format: if names still look garbled, rebuild from Rust core.
+        if Self.looksGarbled(entries), let repaired = Self.repairNamesWithRustCore(entries, archive: archive) {
             entries = repaired
         }
         // 7-Zip can also emit look-alike CJK (no '?' at all) when it decodes a
-        // legacy name with the wrong single-byte code page. libarchive reads the
+        // legacy name with the wrong single-byte code page. Rust core reads the
         // original bytes, so use its names whenever the two disagree.
-        if Self.namesDisagreeWithLibArchive(entries, archive: archive),
-           let repaired = Self.repairNamesWithLibArchive(entries, archive: archive) {
+        if Self.namesDisagreeWithRustCore(entries, archive: archive),
+           let repaired = Self.repairNamesWithRustCore(entries, archive: archive) {
             entries = repaired
         }
         return entries
@@ -153,7 +153,7 @@ struct SevenZipEngine: ArchiveEngine {
 
     /// Rebuilds entry paths from the ZIP central directory (authoritative names).
     static func repairZipNames(_ entries: [ArchiveEntry], archive: URL) -> [ArchiveEntry]? {
-        let cd = ZipCentralDirectoryReader.entries(inFileAt: archive)
+        let cd = RustArchiveReader.listZipCentralDirectory(inFileAt: archive)
         DiagnosticsLog.write("zipRepair \(archive.lastPathComponent): list=\(entries.count) cd=\(cd?.count ?? -1) garbled=\(entries.filter { $0.path.contains("?") || $0.path.contains("\u{FFFD}") }.count)")
         guard let cd, cd.count == entries.count else {
             DiagnosticsLog.write("zipRepair skipped (count mismatch or no CD)")
@@ -174,11 +174,11 @@ struct SevenZipEngine: ArchiveEngine {
         }
     }
 
-    /// Rebuilds names from libarchive's listing (handles 7z/rar/gz/tar… and legacy
-    /// encodings via our decoder). Keeps 7-Zip metadata, overwrites path/isDirectory.
-    static func repairNamesWithLibArchive(_ entries: [ArchiveEntry], archive: URL) -> [ArchiveEntry]? {
-        guard let raw = LibArchiveReader.listEntries(at: archive), raw.count == entries.count else {
-            DiagnosticsLog.write("libarchiveRepair \(archive.lastPathComponent): list=\(entries.count) lib=\(LibArchiveReader.listEntries(at: archive)?.count ?? -1)")
+    /// Rebuilds names from Rust core's in-process listing (handles ZIP/7z/TAR/GZ/BZ2/XZ/ZSTD
+    /// and legacy CJK encodings). Keeps 7-Zip metadata, overwrites path/isDirectory.
+    static func repairNamesWithRustCore(_ entries: [ArchiveEntry], archive: URL) -> [ArchiveEntry]? {
+        guard let raw = RustArchiveReader.listEntries(at: archive), raw.count == entries.count else {
+            DiagnosticsLog.write("rustCoreRepair \(archive.lastPathComponent): list=\(entries.count) rust=\(RustArchiveReader.listEntries(at: archive)?.count ?? -1)")
             return nil
         }
         return zip(entries, raw).map { entry, source in

@@ -42,19 +42,17 @@ enum ServiceHandlers {
     }
 
     private static func extract(archive: URL, subfolder: Bool) {
-        guard let helper = SevenZipLocator.helperURL() else { return }
         let parent = archive.deletingLastPathComponent()
         var options = ExtractOptions(destination: parent)
         if subfolder { options.createSubfolder = archive.deletingPathExtension().lastPathComponent }
-        let engine = SevenZipEngine(executableURL: helper)
+        let engine = HybridArchiveEngine.makeDefault()
         Task {
             _ = try? await engine.extract(archive: archive, to: parent, options: options)
         }
     }
 
     private static func runTest(archive: URL) {
-        guard let helper = SevenZipLocator.helperURL() else { return }
-        let engine = SevenZipEngine(executableURL: helper)
+        let engine = HybridArchiveEngine.makeDefault()
         Task { _ = try? await engine.test(archive: archive) }
     }
 }

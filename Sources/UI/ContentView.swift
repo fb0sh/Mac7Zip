@@ -225,9 +225,8 @@ struct ContentView: View {
     private func previewSelection() async {
         guard let item = model.selectedItems.first, !item.isDirectory else { return }
         if let archiveURL = model.archiveURL {
-            guard let helper = SevenZipLocator.helperURL() else { return }
             do {
-                let engine = SevenZipEngine(executableURL: helper)
+                let engine = HybridArchiveEngine.makeDefault()
                 _ = try await quickLook.prepare(entryPath: item.name, archiveURL: archiveURL, engine: engine)
                 quickLook.present()
             } catch {

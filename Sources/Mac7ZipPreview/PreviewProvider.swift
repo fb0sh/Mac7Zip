@@ -13,7 +13,7 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
     func providePreview(for request: QLFilePreviewRequest,
                         completionHandler handler: @escaping (QLPreviewReply?, Error?) -> Void) {
         let url = request.fileURL
-        let entries = LibArchiveReader.listEntries(at: url) ?? []
+        let entries = RustArchiveReader.listEntries(at: url) ?? []
 
         let sizeFormatter = ByteCountFormatter()
         let files = entries.filter { !$0.isDirectory }.count
@@ -76,7 +76,7 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
     /// thread, each drawing an `NSImage`; a large archive then blocks Quick Look for
     /// seconds. AppKit drawing is not thread-safe, so the whole batch runs there.
     /// Returns extension -> data URL.
-    private static func renderIcons(for entries: [LibArchiveReader.Entry]) -> [String: String?] {
+    private static func renderIcons(for entries: [RustArchiveReader.Entry]) -> [String: String?] {
         var needed: [String] = []
         var seen: Set<String> = []
         for entry in entries {
