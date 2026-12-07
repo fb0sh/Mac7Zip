@@ -12,7 +12,7 @@ interaction.**
 
 ## Known limitations
 - **RAR creation is not supported** (unRAR license) — extraction only.
-- **Encrypted archive password transport**: current bundled `7zz` helper passes passwords via process arguments while running; migrating ZIP/7z encryption to an in-process Rust core is underway.
+- **Encrypted archive password transport**: ZIP and 7z encryption/decryption run in-process via the Rust core (passwords stay strictly in memory); encrypted fallback formats (such as encrypted RAR) still invoke the bundled `7zz` helper.
 - Notarized distribution requires Apple Developer credentials; local builds use ad-hoc signing (see [SELF-SIGNING.md](SELF-SIGNING.md)).
 
 ## Requirements
